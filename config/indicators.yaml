@@ -1,0 +1,85 @@
+indicators:
+  # GDP and National Accounts
+  gdp_nominal:
+    name: "Gross domestic product at market prices"
+    code: "nama_10_gdp"
+    dataset: "nama_10_gdp"
+    unit: "Euro"
+    frequency: "quarterly"
+    description: "GDP in current prices, nominal"
+    category: "national_accounts"
+    enabled: true
+    params:
+      unit: "CP_MEUR"
+      na_item: "B1GQ"
+
+  # Population
+  population:
+    name: "Population on 1 January"
+    code: "demo_pjan"
+    dataset: "demo_pjan"
+    unit: "Number"
+    frequency: "annual"
+    description: "Total population at start of year"
+    category: "demography"
+    enabled: true
+    params:
+      sex: "T"
+      age: "TOTAL"
+      unit: "NR"
+
+  # Inflation (HICP)
+  inflation_hicp:
+    name: "Harmonised Index of Consumer Prices"
+    code: "prc_hicp_aind"
+    dataset: "prc_hicp_aind"
+    unit: "Index"
+    frequency: "annual"
+    description: "HICP - EU harmonized inflation measure"
+    category: "prices"
+    enabled: true
+    params:
+      unit: "I15"
+
+  # Unemployment rate
+  unemployment_rate:
+    name: "Unemployment rate"
+    code: "une_rt_m"
+    dataset: "une_rt_m"
+    unit: "Percent"
+    frequency: "monthly"
+    description: "Unemployment as % of active population"
+    category: "labour_market"
+    enabled: true
+    params:
+      age: "TOTAL"
+      sex: "T"
+      unit: "PC"
+
+  # Government debt
+  gov_debt:
+    name: "Government debt"
+    code: "gov_10dd_edpt1"
+    dataset: "gov_10dd_edpt1"
+    unit: "Percent of GDP"
+    frequency: "annual"
+    description: "General government consolidated gross debt"
+    category: "government_finance"
+    enabled: true
+    params:
+      unit: "PC_GDP"
+      na_item: "GD"
+
+  # Trade balance
+  trade_balance:
+    name: "International trade in goods - balance"
+    code: "tet00035"
+    dataset: "tet00035"
+    unit: "Million Euro"
+    frequency: "monthly"
+    description: "Trade balance (exports - imports)"
+    category: "trade"
+    enabled: false  # Disabled for now
+    params:
+      unit: "MIO_EUR"
+      indic_et: "TBAL_SCA"

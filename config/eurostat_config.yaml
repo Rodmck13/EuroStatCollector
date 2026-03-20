@@ -1,0 +1,80 @@
+# Eurostat API Configuration
+api:
+  base_url: "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data"
+  format: "json"
+  version: "2.1"
+  timeout: 60
+  max_retries: 3
+  delay_between_requests: 0.5
+
+# Database Configuration
+database:
+  host: "localhost"
+  port: 5432
+  database: "economic_data"  # Changed from 'name' to 'database'
+  user: "postgres"
+  password: "admin"
+
+  # Connection pool
+  min_connections: 1
+  max_connections: 5
+
+# Collection Settings
+collection:
+  default_start_year: 2018
+  default_end_year: 2023
+  chunk_size: 10
+  save_raw_responses: false
+  raw_data_dir: "./data/raw"
+
+  # Data processing
+  convert_to_annual: true
+  fill_missing_years: false
+
+  # Logging
+  log_level: "INFO"
+  log_file: "logs/eurostat_collector.log"
+
+# Country Code Mappings
+country_mappings:
+  # Eurostat uses 2-letter codes, we need 3-letter ISO
+  mapping:
+    AT: AUT  # Austria
+    BE: BEL  # Belgium
+    BG: BGR  # Bulgaria
+    CY: CYP  # Cyprus
+    CZ: CZE  # Czech Republic
+    DE: DEU  # Germany
+    DK: DNK  # Denmark
+    EE: EST  # Estonia
+    EL: GRC  # Greece (Eurostat uses EL)
+    ES: ESP  # Spain
+    FI: FIN  # Finland
+    FR: FRA  # France
+    HR: HRV  # Croatia
+    HU: HUN  # Hungary
+    IE: IRL  # Ireland
+    IT: ITA  # Italy
+    LT: LTU  # Lithuania
+    LU: LUX  # Luxembourg
+    LV: LVA  # Latvia
+    MT: MLT  # Malta
+    NL: NLD  # Netherlands
+    PL: POL  # Poland
+    PT: PRT  # Portugal
+    RO: ROU  # Romania
+    SE: SWE  # Sweden
+    SI: SVN  # Slovenia
+    SK: SVK  # Slovakia
+
+    # Non-EU but in Eurostat
+    UK: GBR  # United Kingdom
+    NO: NOR  # Norway
+    CH: CHE  # Switzerland
+    TR: TUR  # Turkey
+
+  # Special aggregates
+  aggregates:
+    EU27_2020: "European Union (27 countries from 2020)"
+    EA19: "Euro area (19 countries)"
+    EA20: "Euro area (20 countries)"

@@ -1,0 +1,51 @@
+# European Union and selected European countries
+countries:
+  # European Union members
+  - AUT  # Austria
+  - BEL  # Belgium
+  - BGR  # Bulgaria
+  - HRV  # Croatia
+  - CYP  # Cyprus
+  - CZE  # Czech Republic
+  - DNK  # Denmark
+  - EST  # Estonia
+  - FIN  # Finland
+  - FRA  # France
+  - DEU  # Germany
+  - GRC  # Greece
+  - HUN  # Hungary
+  - IRL  # Ireland
+  - ITA  # Italy
+  - LVA  # Latvia
+  - LTU  # Lithuania
+  - LUX  # Luxembourg
+  - MLT  # Malta
+  - NLD  # Netherlands
+  - POL  # Poland
+  - PRT  # Portugal
+  - ROU  # Romania
+  - SVK  # Slovakia
+  - SVN  # Slovenia
+  - ESP  # Spain
+  - SWE  # Sweden
+
+  # Other European countries
+  - GBR  # United Kingdom
+  - NOR  # Norway
+  - CHE  # Switzerland
+
+  # Candidate countries
+  - ALB  # Albania
+  - MNE  # Montenegro
+  - MKD  # North Macedonia
+  - SRB  # Serbia
+  - TUR  # Turkey
+  - UKR  # Ukraine
+
+years:
+  start: 2018
+  end: 2023
+
+regions:
+  european_union: true
+  euro_area: false
