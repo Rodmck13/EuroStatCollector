@@ -32,65 +32,90 @@ class DatabaseManager:
             self.initialized = True
 
     def load_config(self, config_path: str = None) -> Dict:
-        """Load database configuration with proper encoding"""
-        import yaml
-        import os
-
-        # Try to load from provided path first
+        """Load database configuration (YAML + DB_* env overrides)."""
         if config_path and os.path.exists(config_path):
             try:
                 with open(config_path, 'r', encoding='utf-8') as f:
-                    config = yaml.safe_load(f)
-                    db_config = config.get('database', {})
-
-                    # Normalize database key naming
-                    if 'database' in db_config and 'name' not in db_config:
-                        db_config['name'] = db_config['database']
-
-                    # Ensure required fields exist
-                    required = ['host', 'port', 'name', 'user', 'password']
-                    for field in required:
-                        if field not in db_config:
-                            # Try environment variables as fallback
-                            env_value = os.getenv(f'DB_{field.upper()}')
-                            if env_value:
-                                db_config[field] = env_value
-                            elif field == 'port':
-                                db_config[field] = 5432
-                            elif field == 'host':
-                                db_config[field] = 'localhost'
-
-                    return db_config
+                    raw = yaml.safe_load(f) or {}
+                db_config = dict(raw.get('database') or {})
+                if 'database' not in db_config and 'name' in db_config:
+                    db_config['database'] = db_config['name']
+                if 'name' not in db_config and 'database' in db_config:
+                    db_config['name'] = db_config['database']
+                db_config.setdefault('host', 'localhost')
+                db_config.setdefault('port', 5432)
+                db_config.setdefault('database', 'economic_data')
+                db_config.setdefault('name', db_config['database'])
+                db_config.setdefault('user', 'postgres')
+                db_config.setdefault('password', '')
+                return self._apply_env_overrides(db_config)
             except UnicodeDecodeError:
-                # Try with latin-1 if utf-8 fails
                 try:
                     with open(config_path, 'r', encoding='latin-1') as f:
-                        config = yaml.safe_load(f)
-                        return config.get('database', {})
+                        raw = yaml.safe_load(f) or {}
+                    db_config = dict(raw.get('database') or {})
+                    return self._apply_env_overrides(db_config)
                 except Exception as e:
                     logger.warning(f"Failed to load config with latin-1: {e}")
+            except Exception as e:
+                logger.warning(f"Failed to load database config: {e}")
 
-        # Fallback to direct values (simplest approach)
-        logger.info("Using direct database configuration")
-        return {
-            'host': 'localhost',
-            'port': 5432,
-            'name': 'economic_data',
-            'user': 'postgres',
-            'password': 'admin',  # Your password
-            'min_connections': 1,
-            'max_connections': 5
+        logger.info("Using environment/default database configuration")
+        cfg = {
+            'host': os.getenv('DB_HOST', 'localhost'),
+            'port': int(os.getenv('DB_PORT', '5432')),
+            'database': os.getenv('DB_NAME', 'economic_data'),
+            'user': os.getenv('DB_USER', 'postgres'),
+            'password': os.getenv('DB_PASSWORD', ''),
+            'min_connections': int(os.getenv('DB_MIN_CONN', '1')),
+            'max_connections': int(os.getenv('DB_MAX_CONN', '5')),
         }
+        cfg['name'] = cfg['database']
+        return self._apply_env_overrides(cfg)
+
+    def _apply_env_overrides(self, db_config: Dict) -> Dict:
+        """Override with DB_* (GitHub Actions / Render)."""
+        if os.getenv('DB_HOST'):
+            db_config['host'] = os.getenv('DB_HOST')
+        if os.getenv('DB_PORT'):
+            db_config['port'] = int(os.getenv('DB_PORT', '5432'))
+        if os.getenv('DB_NAME'):
+            db_config['database'] = os.getenv('DB_NAME')
+            db_config['name'] = db_config['database']
+        if os.getenv('DB_USER'):
+            db_config['user'] = os.getenv('DB_USER')
+        if os.getenv('DB_PASSWORD') is not None:
+            db_config['password'] = os.getenv('DB_PASSWORD', '')
+        if os.getenv('DB_SSLMODE'):
+            db_config['sslmode'] = os.getenv('DB_SSLMODE')
+        if os.getenv('DB_MIN_CONN'):
+            db_config['min_connections'] = int(os.getenv('DB_MIN_CONN', '1'))
+        if os.getenv('DB_MAX_CONN'):
+            db_config['max_connections'] = int(os.getenv('DB_MAX_CONN', '5'))
+        if 'sslmode' not in db_config:
+            db_config['sslmode'] = 'prefer'
+        return db_config
+
+    def _resolve_sslmode(self) -> str:
+        allowed = (
+            'disable', 'allow', 'prefer', 'require', 'verify-ca', 'verify-full',
+        )
+        mode = self.config.get('sslmode') or os.getenv('DB_SSLMODE') or 'prefer'
+        if isinstance(mode, str) and mode.lower() in allowed:
+            return mode.lower()
+        return 'prefer'
 
     def get_connection_string(self) -> str:
         """Get connection string from configuration"""
+        dbn = self.config.get('database') or self.config.get('name', 'economic_data')
+        sslmode = self._resolve_sslmode()
         return f"""
             host={self.config['host']}
             port={self.config['port']}
-            dbname={self.config['name']}
+            dbname={dbn}
             user={self.config['user']}
             password={self.config['password']}
-            sslmode=disable
+            sslmode={sslmode}
         """.strip()
 
     def get_connection_pool(self):

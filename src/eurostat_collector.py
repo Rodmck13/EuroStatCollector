@@ -47,19 +47,17 @@ class EurostatCollectorFinal:
         self.max_retries = api_cfg.get('max_retries', 3)
         self.delay_between_requests = api_cfg.get('delay_between_requests', 0.5)
 
-        # Setup database - ensure correct parameter names for psycopg2
-        db_config_raw = self.config.get('database', {})
-        self.db_config = {
-            'host': db_config_raw.get('host', 'localhost'),
-            'port': db_config_raw.get('port', 5432),
-            'database': db_config_raw.get('database') or db_config_raw.get('name', 'economic_data'),
-            # Handle both 'database' and 'name'
-            'user': db_config_raw.get('user', 'postgres'),
-            'password': db_config_raw.get('password', '')
-        }
-
         db_config_path = os.path.join(self.config_dir, "eurostat_config.yaml")
         self.db_manager = get_db_manager(db_config_path)
+        mc = self.db_manager.config
+        self.db_config = {
+            'host': mc.get('host', 'localhost'),
+            'port': int(mc.get('port', 5432)),
+            'database': mc.get('database') or mc.get('name', 'economic_data'),
+            'user': mc.get('user', 'postgres'),
+            'password': mc.get('password', ''),
+            'sslmode': mc.get('sslmode', 'prefer'),
+        }
 
         # Eurostat to ISO mapping
         self.eurostat_to_iso = {
@@ -369,7 +367,14 @@ class EurostatCollectorFinal:
     def show_summary(self):
         """Show database summary"""
         try:
-            conn = psycopg2.connect(**self.db_config)
+            conn = psycopg2.connect(
+                host=self.db_config['host'],
+                port=self.db_config['port'],
+                dbname=self.db_config['database'],
+                user=self.db_config['user'],
+                password=self.db_config['password'],
+                sslmode=self.db_config.get('sslmode', 'prefer'),
+            )
             cursor = conn.cursor()
 
             cursor.execute("SELECT COUNT(*) FROM economic_data")
@@ -416,9 +421,10 @@ class EurostatCollectorFinal:
             conn_params = {
                 'host': self.db_config.get('host', 'localhost'),
                 'port': self.db_config.get('port', 5432),
-                'database': self.db_config.get('database', 'economic_data'),
+                'dbname': self.db_config.get('database', 'economic_data'),
                 'user': self.db_config.get('user', 'postgres'),
-                'password': self.db_config.get('password', '')
+                'password': self.db_config.get('password', ''),
+                'sslmode': self.db_config.get('sslmode', 'prefer'),
             }
             return psycopg2.connect(**conn_params)
         except Exception as e:

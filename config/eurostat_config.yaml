@@ -11,9 +11,10 @@ api:
 database:
   host: "localhost"
   port: 5432
-  database: "economic_data"  # Changed from 'name' to 'database'
+  database: "economic_data"
   user: "postgres"
-  password: "admin"
+  password: "" # use DB_PASSWORD env or local file; never commit real passwords
+  sslmode: "prefer" # use "require" for Render.com (or set DB_SSLMODE=require)
 
   # Connection pool
   min_connections: 1

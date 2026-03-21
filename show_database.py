@@ -3,6 +3,7 @@
 Show what's in the database
 """
 
+import os
 import psycopg2
 import sys
 import yaml
@@ -16,12 +17,20 @@ def get_db_connection():
 
     db_config = config.get('database', {})
 
+    host = os.getenv('DB_HOST', db_config.get('host', 'localhost'))
+    port = int(os.getenv('DB_PORT', str(db_config.get('port', 5432))))
+    dbname = os.getenv('DB_NAME') or db_config.get('database') or db_config.get('name', 'economic_data')
+    user = os.getenv('DB_USER', db_config.get('user', 'postgres'))
+    password = os.getenv('DB_PASSWORD') if os.getenv('DB_PASSWORD') is not None else db_config.get('password', '')
+    sslmode = os.getenv('DB_SSLMODE', db_config.get('sslmode', 'prefer'))
+
     return psycopg2.connect(
-        host=db_config.get('host', 'localhost'),
-        port=db_config.get('port', 5432),
-        database=db_config.get('database') or db_config.get('name', 'economic_data'),
-        user=db_config.get('user', 'postgres'),
-        password=db_config.get('password', 'admin')
+        host=host,
+        port=port,
+        dbname=dbname,
+        user=user,
+        password=password,
+        sslmode=sslmode,
     )
 
 

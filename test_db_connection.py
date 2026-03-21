@@ -3,6 +3,7 @@
 Test database connection with corrected configuration
 """
 
+import os
 import psycopg2
 import yaml
 import sys
@@ -21,20 +22,34 @@ def test_database_connection():
 
     db_config_raw = config.get('database', {})
 
-    # Create proper psycopg2 connection dictionary
-    db_config = {
-        'host': db_config_raw.get('host', 'localhost'),
-        'port': db_config_raw.get('port', 5432),
-        'database': db_config_raw.get('database') or db_config_raw.get('name', 'economic_data'),
-        'user': db_config_raw.get('user', 'postgres'),
-        'password': db_config_raw.get('password', 'admin')
+    host = os.getenv('DB_HOST', db_config_raw.get('host', 'localhost'))
+    port = int(os.getenv('DB_PORT', str(db_config_raw.get('port', 5432))))
+    dbname = os.getenv('DB_NAME') or db_config_raw.get('database') or db_config_raw.get('name', 'economic_data')
+    user = os.getenv('DB_USER', db_config_raw.get('user', 'postgres'))
+    password = os.getenv('DB_PASSWORD') if os.getenv('DB_PASSWORD') is not None else db_config_raw.get('password', '')
+    sslmode = os.getenv('DB_SSLMODE', db_config_raw.get('sslmode', 'prefer'))
+
+    safe_print = {
+        'host': host,
+        'port': port,
+        'database': dbname,
+        'user': user,
+        'password': '***',
+        'sslmode': sslmode,
     }
 
     print("🔌 Testing database connection...")
-    print(f"   Config: {db_config}")
+    print(f"   Config: {safe_print}")
 
     try:
-        conn = psycopg2.connect(**db_config)
+        conn = psycopg2.connect(
+            host=host,
+            port=port,
+            dbname=dbname,
+            user=user,
+            password=password,
+            sslmode=sslmode,
+        )
         cursor = conn.cursor()
 
         # Test query
